@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Detecção de Fraudes - Equipe 5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .status-card {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .status-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .status-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status-card.success .value {
+            color: #10b981;
+        }
+
+        .status-card.warning .value {
+            color: #f59e0b;
+        }
+
+        .status-card.info .value {
+            color: #3b82f6;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .metric-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .api-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+
+        .method-get {
+            background: #10b981;
+            color: white;
+        }
+
+        .method-post {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .endpoint-desc {
+            color: #666;
+            margin-top: 8px;
+            font-size: 0.95em;
+        }
+
+        .test-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-box.success {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+        }
+
+        .result-box.fraud {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+        }
+
+        .result-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .result-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #991b1b;
+        }
+
+        @media (max-width: 768px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Sistema de Detecção de Fraudes</h1>
+            <p>Dashboard de Monitoramento e Análise em Tempo Real</p>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-card success">
+                <h3>Status do Sistema</h3>
+                <div class="value" id="system-status">🟢 ONLINE</div>
+            </div>
+            <div class="status-card info">
+                <h3>AUC-ROC Score</h3>
+                <div class="value" id="auc-score">-</div>
+            </div>
+            <div class="status-card warning">
+                <h3>Threshold Otimizado</h3>
+                <div class="value" id="threshold">-</div>
+            </div>
+            <div class="status-card info">
+                <h3>Transações Testadas</h3>
+                <div class="value" id="total-transactions">-</div>
+            </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+            <!-- Performance Metrics -->
+            <div class="metric-card">
+                <h2>📊 Métricas de Performance</h2>
+                <div class="metric-row">
+                    <span class="metric-label">AUC-ROC Score</span>
+                    <span class="metric-value" id="metric-auc">Carregando...</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Threshold Otimizado</span>
+                    <span class="metric-value" id="metric-threshold">Carregando...</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Total de Transações</span>
+                    <span class="metric-value" id="metric-total">Carregando...</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Fraudes Detectadas</span>
+                    <span class="metric-value" id="metric-frauds">Carregando...</span>
+                </div>
+            </div>
+
+            <!-- Financial Metrics -->
+            <div class="metric-card">
+                <h2>💰 Métricas Financeiras</h2>
+                <div class="metric-row">
+                    <span class="metric-label">Lucro (Threshold Padrão)</span>
+                    <span class="metric-value" id="metric-default-profit">Carregando...</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Lucro (Threshold Otimizado)</span>
+                    <span class="metric-value" id="metric-best-profit">Carregando...</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Melhoria</span>
+                    <span class="metric-value" id="metric-improvement">Carregando...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <h2>Matriz de Confusão</h2>
+                <img src="/static/plots/confusion_matrix.png" alt="Matriz de Confusão" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23999%22%3EGráfico não disponível%3C/text%3E%3C/svg%3E'">
+            </div>
+
+            <div class="chart-card">
+                <h2>Distribuição de Probabilidades</h2>
+                <img src="/static/plots/probability_distribution.png" alt="Distribuição de Probabilidades" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23999%22%3EGráfico não disponível%3C/text%3E%3C/svg%3E'">
+            </div>
+
+            <div class="chart-card">
+                <h2>Curva de Otimização de Lucro</h2>
+                <img src="/static/plots/profit_curve.png" alt="Curva de Lucro" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23999%22%3EGráfico não disponível%3C/text%3E%3C/svg%3E'">
+            </div>
+
+            <div class="chart-card">
+                <h2>Comparação de Modelos</h2>
+                <img src="/static/plots/model_comparison.png" alt="Comparação de Modelos" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23999%22%3EGráfico não disponível%3C/text%3E%3C/svg%3E'">
+            </div>
+        </div>
+
+        <!-- API Endpoints -->
+        <div class="api-section">
+            <h2>🔌 API Endpoints Disponíveis</h2>
+            
+            <div class="endpoint">
+                <span class="endpoint-method method-get">GET</span>
+                <span class="endpoint-path">/api/health</span>
+                <div class="endpoint-desc">Verifica o status do sistema e dos modelos carregados</div>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <span class="endpoint-path">/api/predict</span>
+                <div class="endpoint-desc">Realiza predição individual de fraude em uma transação</div>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <span class="endpoint-path">/api/predict/batch</span>
+                <div class="endpoint-desc">Realiza predições em lote para múltiplas transações</div>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-get">GET</span>
+                <span class="endpoint-path">/api/metrics</span>
+                <div class="endpoint-desc">Retorna todas as métricas do modelo</div>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-get">GET</span>
+                <span class="endpoint-path">/docs</span>
+                <div class="endpoint-desc">Documentação completa da API</div>
+            </div>
+        </div>
+
+        <!-- Test Section -->
+        <div class="test-section">
+            <h2>🧪 Testar Predição de Fraude</h2>
+            
+            <form id="prediction-form">
+                <div class="form-group">
+                    <label for="tx_datetime">Data/Hora da Transação</label>
+                    <input type="datetime-local" id="tx_datetime" name="tx_datetime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx_amount">Valor da Transação (R$)</label>
+                    <input type="number" id="tx_amount" name="tx_amount" step="0.01" min="0" required placeholder="150.00">
+                </div>
+
+                <div class="form-group">
+                    <label for="card_id">ID do Cartão</label>
+                    <input type="text" id="card_id" name="card_id" required placeholder="CARD_12345">
+                </div>
+
+                <div class="form-group">
+                    <label for="terminal_id">ID do Terminal</label>
+                    <input type="text" id="terminal_id" name="terminal_id" required placeholder="TERM_98765">
+                </div>
+
+                <button type="submit" class="btn">Analisar Transação</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analisando transação...</p>
+            </div>
+
+            <div class="result-box" id="result-box">
+                <div class="result-title" id="result-title"></div>
+                <div class="result-detail">
+                    <span>Probabilidade de Fraude:</span>
+                    <strong id="result-probability"></strong>
+                </div>
+                <div class="result-detail">
+                    <span>Confiança:</span>
+                    <strong id="result-confidence"></strong>
+                </div>
+                <div class="result-detail">
+                    <span>Recomendação:</span>
+                    <strong id="result-recommendation"></strong>
+                </div>
+                <div class="result-detail">
+                    <span>Threshold Utilizado:</span>
+                    <strong id="result-threshold"></strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Sistema de Detecção de Fraudes v1.0 | Powered by Machine Learning</p>
+            <p>© 2024 - Todos os direitos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const healthResponse = await fetch('/api/health');
+                const healthData = await healthResponse.json();
+                
+                document.getElementById('system-status').textContent = 
+                    healthData.status === 'online' ? '🟢 ONLINE' : '🔴 OFFLINE';
+
+                const metricsResponse = await fetch('/api/metrics');
+                const metricsData = await metricsResponse.json();
+                
+                if (metricsData.status === 'success') {
+                    const metrics = metricsData.metrics;
+                    
+                    document.getElementById('auc-score').textContent = 
+                        metrics.auc_score ? metrics.auc_score.toFixed(4) : 'N/A';
+                    document.getElementById('threshold').textContent = 
+                        metrics.best_cutoff ? metrics.best_cutoff.toFixed(4) : 'N/A';
+                    document.getElementById('total-transactions').textContent = 
+                        metrics.total_transactions ? metrics.total_transactions.toLocaleString() : 'N/A';
+                    
+                    document.getElementById('metric-auc').textContent = 
+                        metrics.auc_score ? metrics.auc_score.toFixed(4) : 'N/A';
+                    document.getElementById('metric-threshold').textContent = 
+                        metrics.best_cutoff ? metrics.best_cutoff.toFixed(4) : 'N/A';
+                    document.getElementById('metric-total').textContent = 
+                        metrics.total_transactions ? metrics.total_transactions.toLocaleString() : 'N/A';
+                    document.getElementById('metric-frauds').textContent = 
+                        metrics.total_frauds ? metrics.total_frauds.toLocaleString() : 'N/A';
+                    
+                    document.getElementById('metric-default-profit').textContent = 
+                        metrics.default_profit ? `R$ ${metrics.default_profit.toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : 'N/A';
+                    document.getElementById('metric-best-profit').textContent = 
+                        metrics.best_profit ? `R$ ${metrics.best_profit.toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : 'N/A';
+                    document.getElementById('metric-improvement').textContent = 
+                        metrics.improvement ? `${metrics.improvement >= 0 ? '+' : ''}${metrics.improvement.toFixed(2)}%` : 'N/A';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar métricas:', error);
+            }
+
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('tx_datetime').value = now.toISOString().slice(0, 16);
+        });
+
+        document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const resultBox = document.getElementById('result-box');
+            
+            loading.style.display = 'block';
+            resultBox.style.display = 'none';
+            
+            const formData = {
+                tx_datetime: document.getElementById('tx_datetime').value.replace('T', ' ') + ':00',
+                tx_amount: parseFloat(document.getElementById('tx_amount').value),
+                card_id: document.getElementById('card_id').value,
+                terminal_id: document.getElementById('terminal_id').value
+            };
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+   
+                loading.style.display = 'none';
+                
+                if (data.status === 'success') {
+                    const prediction = data.prediction;
+
+                    resultBox.className = 'result-box ' + (prediction.is_fraud ? 'fraud' : 'success');
+                    resultBox.style.display = 'block';
+                    
+                    document.getElementById('result-title').textContent = 
+                        prediction.is_fraud ? '⚠️ FRAUDE DETECTADA' : '✅ TRANSAÇÃO LEGÍTIMA';
+                    document.getElementById('result-probability').textContent = 
+                        prediction.fraud_probability_percent;
+                    document.getElementById('result-confidence').textContent = 
+                        prediction.confidence.toUpperCase();
+                    document.getElementById('result-recommendation').textContent = 
+                        prediction.recommendation;
+                    document.getElementById('result-threshold').textContent = 
+                        prediction.threshold_used;
+                } else {
+                    alert('Erro ao processar predição: ' + data.error);
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                alert('Erro de conexão: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

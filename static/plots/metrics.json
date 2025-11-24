@@ -1,0 +1,9 @@
+{
+  "auc_score": 0.7442226021549293,
+  "best_cutoff": 0.001,
+  "best_profit": 0.0,
+  "default_profit": -143868.359375,
+  "improvement": 100.0,
+  "total_transactions": 100000,
+  "total_frauds": 8836
+}

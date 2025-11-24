@@ -1,0 +1,16 @@
+
+RESUMO DA ANÁLISE DE DETECÇÃO DE FRAUDES
+============================================================
+
+MÉTRICAS DE PERFORMANCE:
+- AUC-ROC Score: 0.7442
+- Threshold Otimizado: 0.0010
+- Total de Transações Testadas: 100000
+- Total de Fraudes Detectadas: 4219
+
+MÉTRICAS FINANCEIRAS:
+- Lucro com Threshold Padrão (0.5): R$ -143,868.36
+- Lucro com Threshold Otimizado: R$ 0.00
+- Melhoria: 100.00%
+
+Gerado em: 2025-11-19 21:11:53
